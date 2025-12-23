@@ -1,0 +1,10 @@
+package rules
+
+import com.example.demo.domain.Applicant
+
+rule "Approve if adult"
+when
+  $a : Applicant(age >= 18)
+then
+  $a.setApproved(true);
+end

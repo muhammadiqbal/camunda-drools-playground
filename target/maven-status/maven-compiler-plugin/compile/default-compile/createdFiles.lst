@@ -1,0 +1,11 @@
+com/example/demo/web/StartApprovalRequest.class
+com/example/demo/camunda/DisableCamundaMetricsConfig$1.class
+com/example/demo/workflow/EvaluateRulesDelegate.class
+com/example/demo/domain/RiskFlag.class
+com/example/demo/DemoApplication.class
+com/example/demo/workflow/EvaluateRulesDelegate$1.class
+com/example/demo/domain/Applicant.class
+com/example/demo/camunda/DisableCamundaMetricsConfig.class
+com/example/demo/domain/Transaction.class
+com/example/demo/drools/DroolsConfig.class
+com/example/demo/web/ProcessStartController.class

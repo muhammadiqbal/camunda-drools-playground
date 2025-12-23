@@ -1,0 +1,25 @@
+server:
+  port: 8080
+
+spring:
+  datasource:
+    url: jdbc:postgresql://localhost:5432/${PGDATABASE:postgres}
+    username: ${PGUSER:muhammadiqbal}
+    password: ${PGPASSWORD:}
+  jpa:
+    hibernate:
+      ddl-auto: none
+
+camunda:
+  bpm:
+    admin-user:
+      create: false
+    database:
+      type: postgres
+    filter:
+      create: false
+    metrics:
+      enabled: false
+    generic-properties:
+      properties:
+        historyTimeToLive: P30D

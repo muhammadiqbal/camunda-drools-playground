@@ -1,0 +1,74 @@
+package rules
+
+import com.example.demo.domain.Applicant;
+import com.example.demo.domain.Transaction;
+import com.example.demo.domain.RiskFlag;
+
+dialect "java"
+
+// --- Highest priority: hard stop / compliance ---
+rule "Reject if underage"
+salience 100
+when
+  $a : Applicant( getAge() < 18 )
+then
+  $a.setApproved(false);
+  $a.setReason("Rejected: underage");
+end
+
+rule "Reject if sanctioned country"
+salience 90
+when
+  $a : Applicant( getCountry() != null && (
+        getCountry().equals("KP")
+     || getCountry().equals("IR")
+     || getCountry().equals("SY")
+  ))
+then
+  $a.setApproved(false);
+  $a.setReason("Rejected: sanctioned country");
+end
+
+// --- Mid priority: derive a risk flag from behavior (forward chaining) ---
+rule "Create RiskFlag if too many chargebacks"
+salience 50
+when
+  $cbCount : Number( intValue() >= 2 ) from accumulate(
+    Transaction( isChargeback() == true ),
+    count(1)
+  )
+then
+  insert(new RiskFlag("CHARGEBACK_SPIKE", 8));
+end
+
+rule "Create RiskFlag if high total gambling spend"
+salience 45
+when
+  $total : Number( doubleValue() > 5000000d ) from accumulate(
+    Transaction( getMerchantCategory() != null && getMerchantCategory().equals("GAMBLING"), $amt : getAmount() ),
+    sum($amt)
+  )
+then
+  insert(new RiskFlag("GAMBLING_EXPOSURE", 6));
+end
+
+// --- Decision rules use derived flags (chaining advantage) ---
+rule "Reject if any high-severity RiskFlag exists"
+salience 20
+when
+  $a : Applicant( getAge() >= 18 )
+  $f : RiskFlag( severity >= 7, $code : getCode() )
+then
+  $a.setApproved(false);
+  $a.setReason("Rejected: risk flag " + $code);
+end
+
+rule "Approve if adult, income ok, and no high-severity flags"
+salience 10
+when
+  $a : Applicant( getAge() >= 18, getIncomeMonthly() >= 5000000 )
+  not RiskFlag( severity >= 7 )
+then
+  $a.setApproved(true);
+  $a.setReason("Approved: meets income/age and no major flags");
+end
